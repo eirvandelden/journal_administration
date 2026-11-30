@@ -250,8 +250,7 @@ class AssistantTest < ActionDispatch::IntegrationTest
   end
 
   test "budget_status reports one month of budget for a whole October" do
-    budget = Budget.create!(starts_at: Time.zone.local(2026, 10, 1), ends_at: Time.zone.local(2026, 10, 31).end_of_day)
-    budget.budget_categories.create!(category: categories(:groceries), amount: 148_000)
+    budget_for_october_2026
 
     answer = ask_assistant("budget_status", start_date: "2026-10-01", end_date: "2026-10-31")
 
@@ -634,6 +633,14 @@ class AssistantTest < ActionDispatch::IntegrationTest
     end
 
     { from: from.to_date.to_s, until: budget.ends_at.to_date.to_s }
+  end
+
+  # The fixture budgets follow the current date, so a fixed month needs them out of the way.
+  def budget_for_october_2026
+    BudgetCategory.delete_all
+    Budget.delete_all
+    budget = Budget.create!(starts_at: Time.zone.local(2026, 10, 1), ends_at: Time.zone.local(2026, 10, 31).end_of_day)
+    budget.budget_categories.create!(category: categories(:groceries), amount: 148_000)
   end
 
   def more_categories_than_fit_in_one_answer
