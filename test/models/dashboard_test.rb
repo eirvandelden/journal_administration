@@ -4,7 +4,7 @@ class DashboardTest < ActiveSupport::TestCase
   test "initializes with default filter" do
     dashboard = Dashboard.new
 
-    assert_instance_of DateRange, dashboard.date_range
+    assert_instance_of MonthRange, dashboard.date_range
   end
 
   test "initializes with explicit filter" do

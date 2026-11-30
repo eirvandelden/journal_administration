@@ -257,6 +257,16 @@ class AssistantTest < ActionDispatch::IntegrationTest
     assert_includes answer, "Groceries: planned 1480.00"
   end
 
+  test "budget_status without dates reports one month of budget for a 31-day month" do
+    budget_for_october_2026
+
+    travel_to Time.zone.local(2026, 10, 15) do
+      answer = ask_assistant("budget_status")
+
+      assert_includes answer, "Groceries: planned 1480.00"
+    end
+  end
+
   test "the assistant is told when no budget covers the period it asked about" do
     answer = ask_assistant("budget_status", start_date: "2001-01-01", end_date: "2001-01-30")
 

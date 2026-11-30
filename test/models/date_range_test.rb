@@ -36,6 +36,18 @@ class DateRangeTest < ActiveSupport::TestCase
     assert_equal Time.current.end_of_month.to_date, range.end_date.to_date
   end
 
+  test "from_filter returns a MonthRange for every filter that spans whole months" do
+    [ nil, "current_month", "last_month", "three_months", "last_year" ].each do |filter|
+      assert_instance_of MonthRange, DateRange.from_filter(filter), "filter #{filter.inspect}"
+    end
+  end
+
+  test "from_filter returns a plain DateRange for the filters that stop today" do
+    %w[year_to_date month_to_date].each do |filter|
+      assert_instance_of DateRange, DateRange.from_filter(filter), "filter #{filter.inspect}"
+    end
+  end
+
   test "to_range returns a Range" do
     range = DateRange.from_filter("last_month")
 
