@@ -1,4 +1,5 @@
 require "test_helper"
+require "support/chrome_reset_without_wildcard_origin"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   SCREEN_SIZE = [ 1400, 1400 ].freeze
