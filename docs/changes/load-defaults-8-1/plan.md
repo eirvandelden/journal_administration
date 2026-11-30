@@ -75,6 +75,7 @@ Rails 8.1.4 (`railties-8.1.4/lib/rails/application/configuration.rb`, `when "8.1
 - The application configuration declares the 8.1 framework defaults → check: `bin/rails runner 'puts Rails.application.config.loaded_config_version'` prints `8.1`.
 - The test suite and all linters stay green → check: `bin/rails test`, `bin/rails test:system` and the five linter commands in step 6 all exit 0.
 - The app boots in development, and key pages and `/mcp` respond as before → check: the existing `test/integration/assistant_test.rb` and `test/integration/accounts_index_test.rb` pass, plus the manual boot in step 7.
+  Result (2026-11-30, development, Puma 8.1.2, copied dev database): `/up` 200; dashboard, accounts list, account page and transactions list 200 for a signed-in user; `PATCH /accounts/:id/transactions_bulk` answers 302 to the account page with an absolute referer, a path referer and no referer, and raises nothing; `POST /mcp` `tools/list` with the user's assistant token answers 200 with 50 tools; the log holds no deprecation warning. The checks ran through a Rails integration session, so no secret was printed.
 
 Per changed file, the unit tests expected:
 - `config/application.rb`: none (configuration).
