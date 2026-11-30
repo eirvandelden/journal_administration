@@ -6,7 +6,9 @@ From `intent.md` (2026-10-05). Status: accepted.
 
 `config/application.rb` declares `config.load_defaults 8.0`. The app runs Rails 8.1.4: PR #336 is merged into main. The mismatch came up as review noise. The intent accepts every behaviour change that the 8.1 defaults bring, as long as the suite, the linters, the development boot, key pages and `/mcp` stay as before.
 
-The branch starts at `6b8d63f`, on top of `47e2474`. `origin/main` has moved on since then (people as records, yarn replaced by npm). None of those commits touch `config/application.rb` or `config/initializers/`.
+The branch is rebased on `origin/main` (2026-11-30). No commit between the original branch point and now touches `config/application.rb` or `config/initializers/`.
+
+`bundler-audit` is red on main since 2026-11-30: `websocket-driver` 0.8.2 has an advisory (fix `>= 0.9.0`). Etienne decided to fix it in this branch, so `scan_ruby` in CI and the audit check stay green. The fix is `bundle update --conservative websocket-driver`: `Gemfile.lock` only, websocket-driver 0.9.1, and websocket-extensions 0.1.5 to 0.3.0 because the new driver requires `>= 0.2.0`. It sits in its own commit.
 
 Rails 8.1.4 (`railties-8.1.4/lib/rails/application/configuration.rb`, `when "8.1"`) adds these on top of the 8.0 defaults:
 
@@ -38,6 +40,7 @@ Rails 8.1.4 (`railties-8.1.4/lib/rails/application/configuration.rb`, `when "8.1
 ## Files that change
 
 - `config/application.rb` — `config.load_defaults 8.0` becomes `config.load_defaults 8.1`. The comment above it stays.
+- `Gemfile.lock` — websocket-driver 0.8.2 to 0.9.1 and websocket-extensions 0.1.5 to 0.3.0, with their checksum lines. Nothing else.
 
 ## Order of work
 
@@ -55,14 +58,14 @@ Rails 8.1.4 (`railties-8.1.4/lib/rails/application/configuration.rb`, `when "8.1
 - Removing or changing `config/initializers/enable_yjit.rb`.
 - Other leftover initializers (`cookies_serializer.rb`, `wrap_parameters.rb`, `application_controller_renderer.rb`).
 - `config/environments/*.rb` — not edited (playbook rule 13 for production).
-- Any Rails or gem version change.
+- Any Rails version change, and any gem change other than the websocket-driver bump above.
 - New tests for existing behaviour, such as the untested bulk-update controller.
 
 ## Risks
 
 - Production behaviour changes without a staged rollout. YJIT stays on in production through the default and the initializer. JSON bodies stop escaping HTML characters. No HTML page embeds `render json:` output, so this opens no XSS path today.
 - `raise_on_missing_required_finder_order_columns`: `first` or `last` on a model without a primary key or `implicit_order_column` now raises. No such model exists; the suite confirms.
-- `action_on_path_relative_redirect = :raise`: a referer without a scheme and host now raises instead of logging. Browsers send absolute referers, so only a hand-made request hits it. Accepted.
+- `action_on_path_relative_redirect = :raise`: does not reach the bulk-update redirect. `redirect_back_or_to` follows a referer only when `_url_host_allowed?` accepts it (same host, or a path that starts with `/`). A path-relative referer fails that check and falls back to `accounts_url`, so the raise never happens there. No other `redirect_to` uses a path-relative string. Accepted.
 - `render_tracker = :ruby` changes how template digests are computed. Fragment caches keyed on digests get new keys once, after the deploy. Accepted: a one-time cache miss.
 - The bulk-update redirect has no automated test. Step 7 checks it by hand. Adding a test is out of scope.
 - Rejected: a `new_framework_defaults_8_1.rb` transition file (keeps the mismatch); a test that pins the defaults version (rule 3: configuration has no tests).
