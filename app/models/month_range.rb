@@ -4,9 +4,6 @@
 # This is the only span the dashboard page builds. It cannot be built from exact days,
 # so a monthly budget over it always counts whole months.
 class MonthRange < DateRange
-  # The quick filters the dashboard offers; each one is a whole-month period.
-  QUICK_FILTERS = %w[current_month last_month three_months current_year last_year].freeze
-
   MONTH_FORMAT = /\A20\d{2}-(0[1-9]|1[0-2])\z/
 
   private_class_method :new, :from_dates, :from_filter
