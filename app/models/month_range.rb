@@ -15,6 +15,7 @@ class MonthRange < DateRange
   # else the current month.
   #
   # @return [MonthRange]
+  #: (filter: String?, from_month: String?, to_month: String?, ?today: Date) -> MonthRange
   def self.from_selection(filter:, from_month:, to_month:, today: Date.current)
     quick_filter(filter, today) || picked(from_month, to_month) || spanning(today, today)
   end
@@ -22,11 +23,13 @@ class MonthRange < DateRange
   # The one builder: the first day of the first month through the last day of the last month.
   #
   # @return [MonthRange]
+  #: (Date first_month, Date last_month) -> MonthRange
   def self.spanning(first_month, last_month)
     new(first_month.beginning_of_month.beginning_of_day, last_month.end_of_month.end_of_day)
   end
 
   # @return [MonthRange, nil]
+  #: (String? filter, Date today) -> MonthRange?
   def self.quick_filter(filter, today)
     case filter
     when "current_month" then spanning(today, today)
@@ -38,6 +41,7 @@ class MonthRange < DateRange
   end
 
   # @return [MonthRange, nil]
+  #: (String? from_month, String? to_month) -> MonthRange?
   def self.picked(from_month, to_month)
     first_month = month(from_month)
     last_month = month(to_month)
@@ -47,6 +51,7 @@ class MonthRange < DateRange
   end
 
   # @return [Date, nil]
+  #: (String? value) -> Date?
   def self.month(value)
     return unless value.to_s.match?(MONTH_FORMAT)
 
@@ -58,6 +63,7 @@ class MonthRange < DateRange
   # The number of calendar months in the period.
   #
   # @return [Integer]
+  #: () -> Integer
   def month_count
     (end_date.year * 12 + end_date.month) - (start_date.year * 12 + start_date.month) + 1
   end

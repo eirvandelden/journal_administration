@@ -31,6 +31,7 @@ class DateRange
   # A span that starts on the first day of a month and ends on the last day of a month
   #
   # @return [Boolean]
+  #: (Date start_date, Date end_date) -> bool
   def self.whole_months?(start_date, end_date)
     start_date == start_date.beginning_of_month && end_date == end_date.end_of_month
   end
@@ -74,6 +75,7 @@ class DateRange
   # Number of calendar days in the span, both ends included
   #
   # @return [Integer]
+  #: () -> Integer
   def days
     (end_date.to_date - start_date.to_date).to_i + 1
   end
@@ -81,6 +83,7 @@ class DateRange
   # How many months a monthly budget counts for over this span: days / 30
   #
   # @return [Rational]
+  #: () -> Rational
   def month_count
     Rational(days, 30)
   end
