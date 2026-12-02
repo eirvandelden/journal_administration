@@ -160,8 +160,9 @@ class MainDashboardTest < ActionDispatch::IntegrationTest
       get dashboard_index_url, params: params
 
       assert_response :success
-      assert_select "td.amount",
-text: ActionController::Base.helpers.number_to_currency(1480 * months, locale: users(:member).locale)
+      goal = ActionController::Base.helpers.number_to_currency(1480 * months, locale: users(:member).locale)
+
+      assert_select "td.amount", text: goal
     end
   end
 
