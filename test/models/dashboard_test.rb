@@ -7,6 +7,14 @@ class DashboardTest < ActiveSupport::TestCase
     assert_instance_of MonthRange, dashboard.date_range
   end
 
+  test "period_start and period_end are the first and last day of the date range" do
+    range = MonthRange.from_selection(filter: nil, from_month: "2026-02", to_month: "2026-04")
+    dashboard = Dashboard.new(date_range: range)
+
+    assert_equal Date.new(2026, 2, 1), dashboard.period_start
+    assert_equal Date.new(2026, 4, 30), dashboard.period_end
+  end
+
   test "initializes with explicit filter" do
     dashboard = Dashboard.new(filter: "last_year")
 

@@ -17,12 +17,12 @@
 
     <fieldset>
       <%= f.label :from_month, t("dashboard.filters.from_month") %>
-      <%= f.select :from_month, month_options(months, selected: @dashboard.date_range.start_date.to_date) %>
+      <%= f.select :from_month, month_options(months, selected: @dashboard.period_start) %>
     </fieldset>
 
     <fieldset>
       <%= f.label :to_month, t("dashboard.filters.to_month") %>
-      <%= f.select :to_month, month_options(months, selected: @dashboard.date_range.end_date.to_date) %>
+      <%= f.select :to_month, month_options(months, selected: @dashboard.period_end) %>
     </fieldset>
 
     <button type="submit"><%= t("dashboard.filters.apply") %></button>

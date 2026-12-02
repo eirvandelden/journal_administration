@@ -147,11 +147,27 @@ class Dashboard
   #: () -> Array[Date]
   def selectable_months
     @selectable_months ||= begin
-      first_month = [ first_booked_on, date_range.start_date.to_date ].compact.min.beginning_of_month
-      last_month = [ last_booked_on, Date.current, date_range.end_date.to_date ].compact.max.beginning_of_month
+      first_month = [ first_booked_on, period_start ].compact.min.beginning_of_month
+      last_month = [ last_booked_on, Date.current, period_end ].compact.max.beginning_of_month
 
       (0..months_between(first_month, last_month)).map { |offset| (first_month >> offset) }.reverse
     end
+  end
+
+  # The first day of the date range
+  #
+  # @return [Date]
+  #: () -> Date
+  def period_start
+    date_range.start_date.to_date
+  end
+
+  # The last day of the date range
+  #
+  # @return [Date]
+  #: () -> Date
+  def period_end
+    date_range.end_date.to_date
   end
 
   # Calculates total credit including profit/loss adjustment
