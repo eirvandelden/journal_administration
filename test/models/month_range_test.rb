@@ -39,6 +39,12 @@ class MonthRangeTest < ActiveSupport::TestCase
     end
   end
 
+  test "from_selection falls back to the current month for a year outside 2000 to 2099" do
+    [ [ "0001-01", "2026-10" ], [ "2026-10", "9999-12" ], [ "1999-12", "2026-10" ] ].each do |from_month, to_month|
+      assert_period select(from_month:, to_month:), "2026-10-01", "2026-10-31"
+    end
+  end
+
   test "current_year runs January through the end of this month" do
     assert_period select(filter: "current_year"), "2026-01-01", "2026-10-31"
   end
