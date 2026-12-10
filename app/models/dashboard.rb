@@ -150,7 +150,8 @@ class Dashboard
       first_month = [ first_booked_on, period_start ].compact.min.beginning_of_month
       last_month = [ last_booked_on, Date.current, period_end ].compact.max.beginning_of_month
 
-      (0..months_between(first_month, last_month)).map { |offset| (first_month >> offset) }.reverse
+      month_count = MonthRange.spanning(first_month, last_month).month_count
+      (0...month_count).map { |offset| (first_month >> offset) }.reverse
     end
   end
 
@@ -257,9 +258,5 @@ class Dashboard
 
   def last_booked_on
     Transaction.unscoped.maximum(:booked_at)&.to_date
-  end
-
-  def months_between(first_month, last_month)
-    (last_month.year * 12 + last_month.month) - (first_month.year * 12 + first_month.month)
   end
 end
