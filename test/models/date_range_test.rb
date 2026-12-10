@@ -36,6 +36,18 @@ class DateRangeTest < ActiveSupport::TestCase
     assert_equal Time.current.end_of_month.to_date, range.end_date.to_date
   end
 
+  test "from_filter returns a MonthRange for every filter that spans whole months" do
+    [ nil, "current_month", "last_month", "three_months", "last_year" ].each do |filter|
+      assert_instance_of MonthRange, DateRange.from_filter(filter), "filter #{filter.inspect}"
+    end
+  end
+
+  test "from_filter returns a plain DateRange for the filters that stop today" do
+    %w[year_to_date month_to_date].each do |filter|
+      assert_instance_of DateRange, DateRange.from_filter(filter), "filter #{filter.inspect}"
+    end
+  end
+
   test "to_range returns a Range" do
     range = DateRange.from_filter("last_month")
 
@@ -74,5 +86,30 @@ class DateRangeTest < ActiveSupport::TestCase
     range = DateRange.from_dates("not-a-date", "2026-03-31")
 
     assert_nil range
+  end
+
+  test "days counts both ends" do
+    range = DateRange.from_dates("2026-10-15", "2026-10-20")
+
+    assert_equal 6, range.days
+  end
+
+  test "month_count is days over thirty" do
+    range = DateRange.from_dates("2026-10-11", "2026-10-20")
+
+    assert_equal Rational(1, 3), range.month_count
+  end
+
+  test "from_dates returns a MonthRange for 1 to 31 October" do
+    range = DateRange.from_dates("2026-10-01", "2026-10-31")
+
+    assert_instance_of MonthRange, range
+    assert_equal 1, range.month_count
+  end
+
+  test "from_dates returns a plain DateRange for 15 to 20 October" do
+    range = DateRange.from_dates("2026-10-15", "2026-10-20")
+
+    assert_instance_of DateRange, range
   end
 end

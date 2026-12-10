@@ -21,10 +21,21 @@ class DateRange
     parsed_start_date = Date.parse(start_date.to_s)
     parsed_end_date = Date.parse(end_date.to_s)
 
+    return MonthRange.spanning(parsed_start_date, parsed_end_date) if whole_months?(parsed_start_date, parsed_end_date)
+
     new(parsed_start_date.beginning_of_day, parsed_end_date.end_of_day)
   rescue Date::Error
     nil
   end
+
+  # A span that starts on the first day of a month and ends on the last day of a month
+  #
+  # @return [Boolean]
+  #: (Date start_date, Date end_date) -> bool
+  def self.whole_months?(start_date, end_date)
+    start_date == start_date.beginning_of_month && end_date == end_date.end_of_month
+  end
+  private_class_method :whole_months?
 
   # Creates a DateRange from a predefined filter
   #
@@ -34,24 +45,16 @@ class DateRange
   #: (String? filter) -> DateRange
   def self.from_filter(filter)
     case filter
-    when "last_month"
-      new(Time.current.last_month.beginning_of_month,
-          Time.current.last_month.end_of_month)
-    when "three_months"
-      new(Time.current.months_ago(3).beginning_of_month,
-          Time.current.last_month.end_of_month)
     when "year_to_date"
       new(Time.current.beginning_of_year,
           Time.current)
-    when "last_year"
-      new(Time.current.last_year.beginning_of_year,
-          Time.current.last_year.end_of_year)
     when "month_to_date"
       new(Time.current.beginning_of_month,
           Time.current)
+    when "last_month", "three_months", "last_year"
+      MonthRange.from_selection(filter:, from_month: nil, to_month: nil)
     else
-      new(Time.current.beginning_of_month,
-          Time.current.end_of_month)
+      MonthRange.from_selection(filter: "current_month", from_month: nil, to_month: nil)
     end
   end
 
@@ -63,6 +66,22 @@ class DateRange
   def initialize(start_date, end_date)
     @start_date = start_date
     @end_date = end_date
+  end
+
+  # Number of calendar days in the span, both ends included
+  #
+  # @return [Integer]
+  #: () -> Integer
+  def days
+    (end_date.to_date - start_date.to_date).to_i + 1
+  end
+
+  # How many months a monthly budget counts for over this span: days / 30
+  #
+  # @return [Rational]
+  #: () -> Rational
+  def month_count
+    Rational(days, 30)
   end
 
   # Returns the range as a Ruby Range object suitable for database queries

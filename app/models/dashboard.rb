@@ -21,12 +21,13 @@ class Dashboard
 
   # Initializes a new dashboard
   #
+  # @param date_range [DateRange, nil] A ready-made span (overrides everything else)
   # @param filter [String, nil] Date range filter (e.g., "last_month", "year_to_date")
   # @param start_date [String, Date, nil] Custom start date (overrides filter)
   # @param end_date [String, Date, nil] Custom end date (overrides filter)
-  #: (?filter: String?, ?start_date: (String | Date)?, ?end_date: (String | Date)?) -> void
-  def initialize(filter: nil, start_date: nil, end_date: nil)
-    @date_range = custom_date_range(start_date, end_date) || DateRange.from_filter(filter)
+  #: (?date_range: DateRange?, ?filter: String?, ?start_date: (String | Date)?, ?end_date: (String | Date)?) -> void
+  def initialize(date_range: nil, filter: nil, start_date: nil, end_date: nil)
+    @date_range = date_range || custom_date_range(start_date, end_date) || DateRange.from_filter(filter)
   end
 
   # Returns debit transactions grouped by category with totals
@@ -82,7 +83,7 @@ class Dashboard
     totals = grouped_transactions_for(Credit, range: lookback)
 
     credit_transactions.keys.map do |category|
-      (Rational(totals[category] || 0, 365) * range_days).round
+      (Rational(totals[category] || 0, 365) * date_range.days).round
     end
   end
 
@@ -119,7 +120,7 @@ class Dashboard
       .each_with_object({}) do |budget_category, amounts|
         next if budget_category.category.transfer?
 
-        amounts[budget_category.category] = (budget_category.amount * months_in_range).round
+        amounts[budget_category.category] = (budget_category.amount * date_range.month_count).round
       end
   end
 
@@ -135,6 +136,39 @@ class Dashboard
     planned = budget_amounts.select { |category, _| category.debit? }.values.sum
     spent = budget_actuals.select { |category, _| category.debit? }.values.sum
     BudgetSummary.new(planned:, spent:)
+  end
+
+  # Returns the months the pickers offer, newest first
+  #
+  # Runs from the first booked month (or the span's first month) through the last booked month,
+  # the current month or the span's last month, whichever is latest.
+  #
+  # @return [Array<Date>] First days of months
+  #: () -> Array[Date]
+  def selectable_months
+    @selectable_months ||= begin
+      first_month = [ first_booked_on, period_start ].compact.min.beginning_of_month
+      last_month = [ last_booked_on, Date.current, period_end ].compact.max.beginning_of_month
+
+      month_count = MonthRange.spanning(first_month, last_month).month_count
+      (0...month_count).map { |offset| (first_month >> offset) }.reverse
+    end
+  end
+
+  # The first day of the date range
+  #
+  # @return [Date]
+  #: () -> Date
+  def period_start
+    date_range.start_date.to_date
+  end
+
+  # The last day of the date range
+  #
+  # @return [Date]
+  #: () -> Date
+  def period_end
+    date_range.end_date.to_date
   end
 
   # Calculates total credit including profit/loss adjustment
@@ -218,11 +252,11 @@ class Dashboard
     DateRange.new(lookback_start.beginning_of_day, lookback_end.end_of_day)
   end
 
-  def range_days
-    (date_range.end_date.to_date - date_range.start_date.to_date).to_i + 1
+  def first_booked_on
+    Transaction.unscoped.minimum(:booked_at)&.to_date
   end
 
-  def months_in_range
-    Rational(range_days, 30)
+  def last_booked_on
+    Transaction.unscoped.maximum(:booked_at)&.to_date
   end
 end
