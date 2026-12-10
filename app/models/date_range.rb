@@ -45,20 +45,16 @@ class DateRange
   #: (String? filter) -> DateRange
   def self.from_filter(filter)
     case filter
-    when "last_month"
-      MonthRange.spanning(Time.current.last_month, Time.current.last_month)
-    when "three_months"
-      MonthRange.spanning(Time.current.months_ago(3), Time.current.last_month)
     when "year_to_date"
       new(Time.current.beginning_of_year,
           Time.current)
-    when "last_year"
-      MonthRange.spanning(Time.current.last_year.beginning_of_year, Time.current.last_year.end_of_year)
     when "month_to_date"
       new(Time.current.beginning_of_month,
           Time.current)
+    when "last_month", "three_months", "last_year"
+      MonthRange.from_selection(filter:, from_month: nil, to_month: nil)
     else
-      MonthRange.spanning(Time.current, Time.current)
+      MonthRange.from_selection(filter: "current_month", from_month: nil, to_month: nil)
     end
   end
 
