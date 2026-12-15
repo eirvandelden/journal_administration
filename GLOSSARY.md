@@ -4,6 +4,7 @@
 - **Betaalrekening** — the ING current account where salary arrives and most fixed costs leave. Avoid: main account.
 - **Budget goal** — the stored monthly `BudgetCategory#amount` times the month count; the dashboard's budget and target columns.
 - **Buffer** — the potje for emergencies only, filled from the leftovers of the 13e maand and the vakantiegeld up to a target of about three months of essential costs, above which the windfall rests go to Projecten; it never pays a known cost. The standard term is emergency fund.
+- **Charge** — a payment, or one part of a split payment, counted against an appropriation; a charged debit is a refund.
 - **Delivery** — a receipt that carries an Albert Heijn order number; one order is one delivery. Avoid: order, bestelling.
 - **Door-card payment** — the card payment made at the door when a grocery delivery arrives, the bank note carries a pasvolgnr and no order number. Avoid: pin payment, terminal payment.
 - **From month / to month** — the first and last calendar month of a period, written `YYYY-MM` in the request (`from_month`, `to_month`).
