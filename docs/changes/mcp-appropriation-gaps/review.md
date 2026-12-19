@@ -82,3 +82,42 @@ Every acceptance criterion in `plan.md` has a proving test, as tabled in round 1
 ### Design
 
 None found. No change since round 1 beyond the comment wording.
+
+## Round 3 — 2026-12-19 20:33 UTC — c335b835
+
+No findings. No root `REVIEW.md` or `REVIEW.local.md` exists, so this round used the default Bugs, Security, Compliance and Design passes. Reviewed `git diff origin/main...HEAD` after `git fetch origin`; the branch contains `origin/main` (dc7503ab) and the working tree was clean.
+
+### Since round 2
+
+- `28b39077`, `f80f1d60`: the round 1–2 review and the delivery account, docs only.
+- `c335b835` "Bump action_text-trix to 2.1.21": `Gemfile.lock` only (2.1.19 → 2.1.21, checksum updated), plus one `## Decisions` line in `plan.md` that records Etienne's approval of both audit bumps. `origin/main` still has 2.1.19, so the bump belongs here, as the decision says. Trix is not pinned or imported by the app; it comes in through Action Text only.
+- The production code and tests are the same as in round 2.
+
+### Branch state
+
+The local branch and `origin/mcp-appropriation-gaps` have diverged. The remote tip is `c2cb33a8` "Remove change artifacts for mcp-appropriation-gaps" (from the first `deliver`, PR #458 open); the local branch forks at `f80f1d60`, before that commit, and adds `c335b835`. A plain `git push` is refused as non-fast-forward. This is not a finding against the change: the removal commit only deletes `docs/changes/mcp-appropriation-gaps/`, which `deliver` removes again. Pushing needs `--force-with-lease` (playbook rule 20), which the coordinator decides on.
+
+### Validation
+
+- Full Rails suite: 1776 runs, 5347 assertions, 0 failures, 0 errors, 0 skips.
+- RuboCop: 485 files, no offenses.
+- Brakeman: no warnings.
+- Bundler Audit (advisory DB updated 2026-12-19): no vulnerabilities.
+- `i18n-tasks normalize`: no change.
+- Herb: not run; the diff touches no ERB.
+
+### Bugs
+
+None found. A patch-level lockfile bump of a transitive asset gem; the suite stays green.
+
+### Security
+
+None found. The bump clears the two `action_text-trix` XSS advisories; `bundler-audit` is clean.
+
+### Compliance
+
+Every acceptance criterion in `plan.md` keeps its proving test, as tabled in round 1. No test was weakened, skipped or deleted.
+
+### Design
+
+None found. No code change since round 2. `deliver.md` still reports checks at `5dbcb0e4` and names only the `crass` bump; `deliver` writes the account again on the next delivery.
