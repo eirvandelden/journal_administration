@@ -82,6 +82,10 @@ class Transaction < ApplicationRecord
   #: () -> Transaction
   def whole_payment = self
 
+  # The appropriations its parts are charged to, each once, in part order; reads the parts already loaded
+  #: () -> Array[Appropriation]
+  def appropriations_of_parts = transaction_splits.sort_by(&:id).filter_map(&:appropriation).uniq
+
   # Returns an emoji representation of the transaction type
   #
   # @return [String] emoji icon (e.g., "⬇️ 🟥" for Credit)

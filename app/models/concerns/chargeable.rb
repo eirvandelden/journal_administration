@@ -5,7 +5,13 @@
 module Chargeable
   extend ActiveSupport::Concern
 
+  CHARGE_SIGNS = { "Credit" => 1, "Debit" => -1 }.freeze
+
   included do
     belongs_to :appropriation, optional: true
   end
+
+  # What it counts against its appropriation in cents: a credit adds, a debit (a refund) subtracts, a transfer nothing
+  #: () -> Integer
+  def charge_amount = amount * CHARGE_SIGNS.fetch(whole_payment.type, 0)
 end

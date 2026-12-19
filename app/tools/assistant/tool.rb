@@ -47,6 +47,14 @@ module Assistant
     end
     private_class_method :parts_list
 
+    # The named part, only among the payment's own parts
+    #: (Transaction transaction, Integer transaction_split_id) -> (MCP::Tool::Response | TransactionSplit)
+    def self.part_of(transaction, transaction_split_id)
+      transaction.transaction_splits.find_by(id: transaction_split_id) ||
+        problem("Transaction ##{transaction.id} has no part ##{transaction_split_id}.")
+    end
+    private_class_method :part_of
+
     #: () -> String
     def self.two_decimals
       "An amount has at most two decimals, for example 12.50."

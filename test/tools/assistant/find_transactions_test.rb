@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../../test_helpers/assistant_tool_calls"
+require_relative "../../test_helpers/appropriation_payments"
 
 class Assistant::FindTransactionsTest < ActiveSupport::TestCase
   include AssistantToolCalls
+  include AppropriationPayments
 
   test "filters by type, category, account and period" do
     text = said(find(type: "Transfer", category_id: categories(:transfer).id, account_id: accounts(:savings).id,
@@ -29,6 +31,28 @@ class Assistant::FindTransactionsTest < ActiveSupport::TestCase
 
     assert refused_response?(response)
     assert_includes said(response), "cannot end before it starts"
+  end
+
+  test "names the appropriation of a payment charged whole" do
+    credit(500, note: "Whole").update!(appropriation: appropriations(:sinterklaas_chiara))
+
+    assert_includes said(find(query: "Whole")), "charged to Sinterklaas Chiara 2026 - Whole"
+  end
+
+  test "names each appropriation its parts are charged to once" do
+    payment = credit(1_000, note: "Parts")
+    [ appropriations(:sinterklaas_chiara), appropriations(:sinterklaas_cosimo), appropriations(:sinterklaas_chiara) ]
+      .each do |appropriation|
+        payment.transaction_splits.create!(amount: 100, category: categories(:gifts), appropriation:)
+      end
+
+    assert_includes said(find(query: "Parts")),
+      "parts charged to Sinterklaas Chiara 2026, Sinterklaas Cosimo 2026 - Parts"
+  end
+
+  test "prints an uncharged payment as before" do
+    assert_match(/Groceries at AH\z/, said(find(query: "Groceries at AH")).lines.first.strip)
+    assert_not_includes said(find(query: "Groceries at AH")), "charged"
   end
 
   private

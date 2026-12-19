@@ -15,6 +15,7 @@ class AssistantParityTest < ActionDispatch::IntegrationTest
     "accounts/merchant_reassignments#create" => "move_transactions_to_merchants",
     "accounts/payment_providers#create" => "set_payment_provider",
     "appropriations#index" => "list_appropriations",
+    "appropriations#show" => "show_appropriation",
     "appropriations#create" => "set_appropriation",
     "appropriations#update" => "set_appropriation",
     "budgets#index" => "list_budgets",
@@ -37,12 +38,14 @@ class AssistantParityTest < ActionDispatch::IntegrationTest
     "transaction_splits#update" => "update_transaction_split",
     "transaction_splits#destroy" => "delete_transaction_split",
     "transaction_splits/appropriation_charges#update" => "charge_to_appropriation",
+    "transaction_splits/appropriation_charges#destroy" => "uncharge_from_appropriation",
     "transactions#index" => "find_transactions",
     "transactions#show" => "show_transaction",
     "transactions#create" => "create_transaction",
     "transactions#update" => "update_transaction",
     "transactions#destroy" => "delete_transaction",
-    "transactions/appropriation_charges#update" => "charge_to_appropriation"
+    "transactions/appropriation_charges#update" => "charge_to_appropriation",
+    "transactions/appropriation_charges#destroy" => "uncharge_from_appropriation"
   }.freeze
 
   LATER_SLICE = "a later parity slice: accounts, budgets, categories, appropriations and their gaps".freeze
@@ -54,7 +57,7 @@ class AssistantParityTest < ActionDispatch::IntegrationTest
     "accounts#destroy" => LATER_SLICE, "accounts/account_aliases#destroy" => LATER_SLICE,
     "accounts/merges#create" => LATER_SLICE, "accounts/payment_providers#destroy" => LATER_SLICE,
     "accounts/transaction_absorptions#create" => LATER_SLICE, "accounts/transactions_bulk#update" => LATER_SLICE,
-    "appropriations#show" => LATER_SLICE, "appropriations#destroy" => LATER_SLICE,
+    "appropriations#destroy" => LATER_SLICE,
     "budgets#destroy" => LATER_SLICE, "budgets/suggestions#create" => LATER_SLICE,
     "budgets/suggestions#update" => LATER_SLICE,
     "categories#show" => LATER_SLICE, "categories#update" => LATER_SLICE, "categories#destroy" => LATER_SLICE,
@@ -62,8 +65,6 @@ class AssistantParityTest < ActionDispatch::IntegrationTest
       "#{Category::HOUSEHOLD_EXPENSES}, not anywhere the app can",
     "transaction_links#index" => LATER_SLICE, "transaction_links#create" => LATER_SLICE,
     "transaction_links#destroy" => LATER_SLICE,
-    "transaction_splits/appropriation_charges#destroy" => "a later slice: removing a charge",
-    "transactions/appropriation_charges#destroy" => "a later slice: removing a charge",
     "transactions/imports#create" => "bank-file import stays in the app",
     "chattels#index" => LATER_RECORDS, "chattels#show" => LATER_RECORDS, "chattels#create" => LATER_RECORDS,
     "chattels#update" => LATER_RECORDS, "chattels#destroy" => LATER_RECORDS,

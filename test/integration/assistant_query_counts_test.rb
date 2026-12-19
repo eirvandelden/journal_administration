@@ -1,9 +1,11 @@
 require "test_helper"
 require_relative "../test_helpers/assistant_requests"
+require_relative "../test_helpers/appropriation_payments"
 
 # A tool that prints a record's category or charge must not query once per row it prints
 class AssistantQueryCountsTest < ActionDispatch::IntegrationTest
   include AssistantRequests
+  include AppropriationPayments
 
   setup do
     host! "localhost"
@@ -50,7 +52,34 @@ class AssistantQueryCountsTest < ActionDispatch::IntegrationTest
     assert_equal one, queries_for { ask_assistant("show_transaction", transaction_id: payment.id) }
   end
 
+  test "showing an appropriation runs as many queries for many charges as for one" do
+    appropriation = appropriations(:sinterklaas_chiara)
+    charge_whole_and_part(appropriation, "One")
+    ask_assistant("show_appropriation", appropriation_id: appropriation.id)
+    one = queries_for { ask_assistant("show_appropriation", appropriation_id: appropriation.id) }
+    charge_whole_and_part(appropriation, "Two")
+    charge_whole_and_part(appropriation, "Three")
+
+    assert_equal one, queries_for { ask_assistant("show_appropriation", appropriation_id: appropriation.id) }
+  end
+
+  test "finding transactions runs as many queries for many charged rows as for one" do
+    charge_whole_and_part(appropriations(:sinterklaas_chiara), "One")
+    ask_assistant("find_transactions", query: "Charge")
+    one = queries_for { ask_assistant("find_transactions", query: "Charge") }
+    charge_whole_and_part(appropriations(:sinterklaas_cosimo), "Two")
+    charge_whole_and_part(appropriations(:christmas_etienne), "Three")
+
+    assert_equal one, queries_for { ask_assistant("find_transactions", query: "Charge") }
+  end
+
   private
+
+  def charge_whole_and_part(appropriation, note)
+    credit(500, note: "Charge whole #{note}").update!(appropriation:)
+    credit(1_000, note: "Charge split #{note}").transaction_splits
+      .create!(amount: 300, category: categories(:gifts), appropriation:)
+  end
 
   def receipt_with_lines(category)
     Receipt.create!(shop: accounts(:albert_heijn), issued_on: Date.current, total_amount: 100).tap do |receipt|

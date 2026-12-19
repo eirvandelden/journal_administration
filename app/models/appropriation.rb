@@ -130,13 +130,13 @@ class Appropriation < ApplicationRecord
   #: () -> bool
   def overspent? = balance.negative?
 
-  # The payments and split parts charged to it, earliest payment first and undated ones last
+  # The payments and split parts charged to it, earliest payment first and undated ones last, with their accounts loaded
   #
   # @return [Array<Transaction, TransactionSplit>]
   #: () -> Array[Transaction | TransactionSplit]
   def charges
-    dated, undated = (transactions.unscope(:order).to_a +
-      transaction_splits.includes(:financial_transaction).to_a).partition(&:booked_at)
+    dated, undated = (transactions.unscope(:order).includes(:debitor, :creditor).to_a +
+      transaction_splits.includes(financial_transaction: %i[debitor creditor]).to_a).partition(&:booked_at)
 
     dated.sort_by(&:booked_at) + undated
   end
