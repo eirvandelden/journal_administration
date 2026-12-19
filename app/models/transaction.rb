@@ -82,7 +82,7 @@ class Transaction < ApplicationRecord
   #: () -> Transaction
   def whole_payment = self
 
-  # The appropriations its parts are charged to, each once, in part order; reads the parts already loaded
+  # The appropriations its parts are charged to, each once, by part number; reads the parts already loaded
   #: () -> Array[Appropriation]
   def appropriations_of_parts = transaction_splits.sort_by(&:id).filter_map(&:appropriation).uniq
 

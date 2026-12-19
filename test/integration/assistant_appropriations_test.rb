@@ -23,7 +23,8 @@ class AssistantAppropriationsTest < ActionDispatch::IntegrationTest
 
     assert_includes text, "#{@appropriation.id}: Sinterklaas for Chiara, budget year 2026, appropriated 75.00, " \
       "charged 6.99, left 68.01"
-    assert_includes text, "2.99 from Unknown Account to Spaarrekening - Action (transaction ##{@payment.id})"
+    assert_includes text, "2026-10-20: 2.99 from Unknown Account to Spaarrekening - Action " \
+      "(transaction ##{@payment.id})"
     assert_includes text, "4.00 from Unknown Account to Spaarrekening - H&M " \
       "(transaction ##{@split_payment.id}, part ##{@part.id})"
   end
@@ -33,6 +34,7 @@ class AssistantAppropriationsTest < ActionDispatch::IntegrationTest
 
     assert_equal "Uncharged 2.99 from Sinterklaas Chiara 2026, which has 71.00 left.", text
     assert_nil @payment.reload.appropriation
+    assert_equal categories(:gifts), @payment.category
     assert_equal @appropriation, @part.reload.appropriation
   end
 

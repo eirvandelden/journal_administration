@@ -183,7 +183,7 @@ def charge_amount = amount * CHARGE_SIGNS.fetch(whole_payment.type, 0)
 `app/models/transaction.rb` — a financial transaction between accounts.
 
 ```ruby
-# The appropriations its parts are charged to, each once, in part order; reads the parts already loaded
+# The appropriations its parts are charged to, each once, by part number; reads the parts already loaded
 #: () -> Array[Appropriation]
 def appropriations_of_parts = transaction_splits.sort_by(&:id).filter_map(&:appropriation).uniq
 ```
@@ -356,7 +356,7 @@ Not checked: the project has no Steepfile; the inline RBS comments document the 
 Per changed file, the unit tests expected:
 
 - `app/models/concerns/chargeable.rb`: `Transaction#charge_amount` "counts a credit's amount", "counts a debit's amount negated", "counts a transfer as nothing" (in `test/models/transaction_test.rb`); `TransactionSplit#charge_amount` "takes its sign from its payment" (in `test/models/transaction_split_test.rb`).
-- `app/models/transaction.rb`: `Transaction#appropriations_of_parts` "names each appropriation once, in part order", "is empty when no part is charged".
+- `app/models/transaction.rb`: `Transaction#appropriations_of_parts` "names each appropriation once, by part number", "is empty when no part is charged".
 - `app/models/appropriation.rb`: `Appropriation#charges` "#charges lists whole payments and split parts by payment date" and "#charges lists a payment without a booking date last" (existing, stay green), "the charge amounts of its charges add up to what is charged".
 - `app/tools/assistant/tool.rb`, `charge_to_appropriation.rb`: existing `charge_to_appropriation_test.rb` stays green.
 - `app/tools/assistant/show_appropriation.rb`: the five tests named above.

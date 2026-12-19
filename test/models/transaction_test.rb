@@ -17,7 +17,7 @@ class TransactionTest < ActiveSupport::TestCase
       assert_equal 0, transactions(:transfer_savings).charge_amount
     end
 
-    test "#appropriations_of_parts names each appropriation once, in part order" do
+    test "#appropriations_of_parts names each appropriation once, by part number" do
       payment = credit(1_000, note: "Parts")
       [ :sinterklaas_cosimo, :sinterklaas_chiara, :sinterklaas_cosimo ].each do |name|
         payment.transaction_splits.create!(amount: 100, category: categories(:gifts),
