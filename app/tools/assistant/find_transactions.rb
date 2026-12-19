@@ -5,7 +5,7 @@ module Assistant
     HIGHEST_LIMIT = 100
 
     description "List transactions, newest first, narrowed by type, category, account, period or a search " \
-      "for note and amount. Mirrors the transactions page."
+      "for note and amount. Mirrors the transactions page. Each line names any charge to an appropriation."
     annotations read_only_hint: true
     input_schema(
       properties: {
@@ -48,7 +48,8 @@ module Assistant
       matches = matches.by_type(filters[:type]).by_category(filters[:category_id]&.to_s)
                        .by_account(filters[:account_id]).in_date_range(first_day, last_day)
       matches = matches.uncategorized if uncategorized
-      matches.includes(:debitor, :creditor, category: :parent_category)
+      matches.includes(:debitor, :creditor, appropriation: :person, category: :parent_category,
+        transaction_splits: { appropriation: :person })
     end
     private_class_method :narrowed
 
@@ -56,9 +57,18 @@ module Assistant
     def self.describe(transaction)
       "#{transaction.id}: #{transaction.type} #{transaction.booked_at.to_date} #{euros(transaction.amount)} " \
         "from #{transaction.debitor&.name} to #{transaction.creditor&.name}, " \
-        "#{transaction.category&.full_name || 'no category'} - #{transaction.note}"
+        "#{transaction.category&.full_name || 'no category'}#{charge_of(transaction)} - #{transaction.note}"
     end
     private_class_method :describe
+
+    #: (Transaction transaction) -> String?
+    def self.charge_of(transaction)
+      return " charged to #{transaction.appropriation}" if transaction.appropriation
+
+      parts = transaction.appropriations_of_parts
+      " parts charged to #{parts.join(', ')}" if parts.any?
+    end
+    private_class_method :charge_of
 
     #: (ActiveRecord::Relation matches, Array[Transaction] shown) -> String?
     def self.held_back(matches, shown)

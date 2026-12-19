@@ -1,6 +1,41 @@
 require "test_helper"
+require_relative "../test_helpers/appropriation_payments"
 
 class TransactionTest < ActiveSupport::TestCase
+  class Charging < ActiveSupport::TestCase
+    include AppropriationPayments
+
+    test "#charge_amount counts a credit's amount" do
+      assert_equal 500, credit(500, note: "In").charge_amount
+    end
+
+    test "#charge_amount counts a debit's amount negated" do
+      assert_equal(-500, debit(500, note: "Back").charge_amount)
+    end
+
+    test "#charge_amount counts a transfer as nothing" do
+      assert_equal 0, transactions(:transfer_savings).charge_amount
+    end
+
+    test "#appropriations_of_parts names each appropriation once, by part number" do
+      payment = credit(1_000, note: "Parts")
+      [ :sinterklaas_cosimo, :sinterklaas_chiara, :sinterklaas_cosimo ].each do |name|
+        payment.transaction_splits.create!(amount: 100, category: categories(:gifts),
+          appropriation: appropriations(name))
+      end
+
+      assert_equal [ appropriations(:sinterklaas_cosimo), appropriations(:sinterklaas_chiara) ],
+        payment.reload.appropriations_of_parts
+    end
+
+    test "#appropriations_of_parts is empty when no part is charged" do
+      payment = credit(1_000, note: "Parts")
+      payment.transaction_splits.create!(amount: 100, category: categories(:gifts))
+
+      assert_empty payment.reload.appropriations_of_parts
+    end
+  end
+
   test "managed household owners determine transaction type after a rename" do
     person = people(:etienne)
     person.update!(name: "E. van Delden")

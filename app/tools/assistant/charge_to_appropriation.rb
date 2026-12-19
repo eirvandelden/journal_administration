@@ -41,14 +41,6 @@ module Assistant
     end
     private_class_method :chargeable_in
 
-    # The named part, only among the payment's own parts
-    #: (Transaction transaction, Integer transaction_split_id) -> (MCP::Tool::Response | TransactionSplit)
-    def self.part_of(transaction, transaction_split_id)
-      transaction.transaction_splits.find_by(id: transaction_split_id) ||
-        problem("Transaction ##{transaction.id} has no part ##{transaction_split_id}.")
-    end
-    private_class_method :part_of
-
     # Lists the explicit parts, so the assistant can charge each one
     #: (Transaction transaction) -> String
     def self.name_a_part(transaction)

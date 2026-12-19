@@ -1,6 +1,18 @@
 require "test_helper"
+require_relative "../test_helpers/appropriation_payments"
 
 class TransactionSplitTest < ActiveSupport::TestCase
+  class Charging < ActiveSupport::TestCase
+    include AppropriationPayments
+
+    test "#charge_amount takes its sign from its payment" do
+      credit_part = credit(1_000, note: "In").transaction_splits.create!(amount: 400, category: categories(:gifts))
+      debit_part = debit(1_000, note: "Back").transaction_splits.create!(amount: 400, category: categories(:gifts))
+
+      assert_equal [ 400, -400 ], [ credit_part.charge_amount, debit_part.charge_amount ]
+    end
+  end
+
   class AmountValidations < ActiveSupport::TestCase
     test "amount must be present" do
       split = TransactionSplit.new(financial_transaction: transactions(:debit_grocery), amount: nil)

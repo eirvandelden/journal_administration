@@ -131,6 +131,14 @@ class AppropriationTest < ActiveSupport::TestCase
       assert_equal [ transactions(:large_gift_payment), transactions(:gift_payment) ], @appropriation.charges
     end
 
+    test "the charge amounts of its charges add up to what is charged" do
+      credit(9_000, note: "Present").update!(appropriation: @appropriation)
+      debit(2_000, note: "Returned").update!(appropriation: @appropriation)
+      credit_part(amount: 6_000).update!(appropriation: @appropriation)
+
+      assert_equal @appropriation.charged, @appropriation.charges.sum(&:charge_amount)
+    end
+
     private
 
     def credit_part(amount:)
