@@ -67,6 +67,7 @@ Appropriation #6 and its 2.99 charge come from the real books. The other numbers
 - `find_transactions` names each charged part's appropriation — the assistant sees every charge without `show_transaction`.
 - Add **Charge** to the glossary — the tools, the plan and the glossary share one word.
 - Build design B, behaviour on the owning models (agreed) — the sign rule sits beside `Appropriation#charged_on`, `part_of` exists once, and the tools stay thin.
+- Bump `crass` (1.0.10) and `action_text-trix` (2.1.21) on this branch, each in its own commit, to clear pre-existing Bundler Audit advisories that `main` still has — Etienne, 2026-12-19: rebase first, then bump here if `main` still lacks the fix.
 
 ## Open questions
 
